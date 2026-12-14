@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepShelf — Recipe & Macro Meal Prep Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#recipes" class="logo">PrepShelf</a>
+
+      <!-- Multi-Page Navigation Bar -->
+      <nav id="main-nav" aria-label="Primary navigation" class="nav-links hidden">
+        <a href="#recipes" class="nav-link" data-page="recipes">My Shelf</a>
+        <a href="#editor" class="nav-link" data-page="editor">+ Add Recipe</a>
+        <a href="#profile" class="nav-link" data-page="profile">Profile & Export</a>
+        <a href="#admin" id="admin-nav-link" class="nav-link hidden" data-page="admin">Admin Panel</a>
+      </nav>
+
+      <div id="nav-actions" class="nav-user hidden">
+        <span id="user-badge" class="badge"></span>
+        <button id="logout-btn" class="btn btn-outline btn-sm" type="button">Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="spinner" class="spinner hidden" role="status" aria-live="polite">Loading...</div>
+
+    <!-- PAGE 1: Authentication -->
+    <section id="page-auth" class="page-view card auth-card" aria-labelledby="auth-heading">
+      <h2 id="auth-heading">Welcome to PrepShelf</h2>
+      <p class="muted">Sign in or register an account. Default admin: <code>admin</code> / <code>Admin123!</code></p>
+      <form id="auth-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" required minlength="3" maxlength="25" autocomplete="username" />
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required minlength="8" autocomplete="current-password" />
+
+        <div class="btn-row">
+          <button type="submit" data-mode="login" class="btn btn-primary">Log In</button>
+          <button type="submit" data-mode="register" class="btn btn-secondary">Register</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PAGE 2: Recipe Shelf (Browse, Search & Filter) -->
+    <section id="page-recipes" class="page-view hidden" aria-labelledby="shelf-heading">
+      <div class="page-header">
+        <div>
+          <h2 id="shelf-heading">My Recipe Shelf</h2>
+          <p class="muted">Browse, filter, and track protein macros across your saved recipes.</p>
+        </div>
+        <a href="#editor" class="btn btn-primary">+ New Recipe</a>
+      </div>
+
+      <div class="card filter-bar" role="search" aria-label="Filter recipes">
+        <input id="search-input" type="search" aria-label="Search recipes" placeholder="Search by title or ingredient..." />
+        <select id="filter-category" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="breakfast">Breakfast</option>
+          <option value="meal">High-Protein Meal</option>
+          <option value="baking">Baking</option>
+          <option value="snack">Snack / Smoothie</option>
+        </select>
+        <select id="filter-favorite" aria-label="Filter by favorites">
+          <option value="all">All Recipes</option>
+          <option value="favorites">Favorites Only</option>
+        </select>
+      </div>
+
+      <div id="macro-summary" class="card summary-bar" aria-live="polite"></div>
+      <div id="recipe-list" class="recipe-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- PAGE 3: Create / Edit Recipe Workspace -->
+    <section id="page-editor" class="page-view hidden" aria-labelledby="recipe-form-title">
+      <div class="card form-page-card">
+        <div class="page-header">
+          <h2 id="recipe-form-title">Add New Recipe</h2>
+          <a href="#recipes" class="btn btn-outline btn-sm">Back to Shelf</a>
+        </div>
+
+        <form id="recipe-form">
+          <input type="hidden" id="edit-recipe-id" />
+
+          <label for="recipe-title">Recipe Name *</label>
+          <input id="recipe-title" type="text" required maxlength="120" placeholder="e.g., Brown Butter Chocolate Chunk Cookies" />
+
+          <div class="two-col">
+            <div>
+              <label for="recipe-category">Category</label>
+              <select id="recipe-category">
+                <option value="breakfast">Breakfast</option>
+                <option value="meal" selected>High-Protein Meal</option>
+                <option value="baking">Baking</option>
+                <option value="snack">Snack / Smoothie</option>
+              </select>
+            </div>
+            <div>
+              <label for="recipe-protein">Protein (grams per serving)</label>
+              <input id="recipe-protein" type="number" min="0" max="500" value="0" />
+            </div>
+          </div>
+
+          <label for="recipe-ingredients">Ingredients & Prep Notes</label>
+          <textarea id="recipe-ingredients" rows="5" maxlength="600" placeholder="List ingredients, substitutions, and prep instructions..."></textarea>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="save-recipe-btn">Save Recipe</button>
+            <button type="button" class="btn btn-outline hidden" id="cancel-edit-btn">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- PAGE 4: Kitchen Profile & Data Export -->
+    <section id="page-profile" class="page-view hidden" aria-labelledby="profile-heading">
+      <div class="two-col">
+        <div class="card">
+          <h2 id="profile-heading">Kitchen Profile & Goals</h2>
+          <p class="muted">Signed in as <strong id="profile-username"></strong> (<span id="profile-role"></span>)</p>
+          <form id="note-form">
+            <label for="note-input">Dietary / Macro Goal Note</label>
+            <textarea id="note-input" rows="4" maxlength="200" placeholder="e.g., High protein, organic maple syrup only..."></textarea>
+            <button type="submit" class="btn btn-primary" style="margin-top: 0.75rem;">Save Profile Note</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Backup & Data Portability</h2>
+          <p class="muted">Download a full JSON backup of all your saved recipes, ingredients, and protein counts.</p>
+          <button id="export-btn" class="btn btn-secondary" type="button">Download Recipes (JSON)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: Admin User Management -->
+    <section id="page-admin" class="page-view hidden" aria-labelledby="admin-heading">
+      <div class="card">
+        <h2 id="admin-heading">Admin: User & Role Management</h2>
+        <p class="muted">Manage registered accounts and promote or demote administrator privileges.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Dietary Note</th>
+                <th>Role</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="assertive"></div>
+  <script src="app.js"></script>
+</body>
+</html>
